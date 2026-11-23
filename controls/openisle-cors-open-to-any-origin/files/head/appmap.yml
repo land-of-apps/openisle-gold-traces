@@ -1,0 +1,41 @@
+# AppMap recording for OpenIsle. What is recorded, and where recordings land.
+name: openisle
+appmap_dir: tmp/appmap
+packages:
+  # The application's own code, recorded in full.
+  - path: com.openisle
+  # The security filter chain. Every decision about who may do what is made here,
+  # so a change to it must be visible in the recording. Shallow: the filters are
+  # recorded as they are entered, their internals are not.
+  - path: org.springframework.security.web
+    shallow: true
+    exclude:
+      - FilterChainProxy$VirtualFilterChain   # chain plumbing: one call per filter per request, decides nothing
+      - firewall                              # request and response wrappers: header enumeration, hundreds of calls
+      - util                                  # request matchers and response wrappers, repetition not structure
+      - servlet.util                          # MvcRequestMatcher plumbing
+      - context                               # security context holder plumbing, no decision
+      - savedrequest                          # request cache, no decision in this app (stateless)
+      - header.writers                        # five header writers per response, always the same
+      - session.DisableEncodeUrlFilter        # URL encoding switch, no decision
+  # Where the cross-origin decision is made: which origin, if any, a response is
+  # granted to. Stage 5 of the review widened the recording to this class after the
+  # drift showed a new filter in the chain that no recorded request exercised.
+  - path: org.springframework.web.cors
+    methods:
+      - class: DefaultCorsProcessor
+        name: (processRequest|checkOrigin)
+        labels: [security.cors]
+      - class: UrlBasedCorsConfigurationSource
+        name: getCorsConfiguration
+        labels: [security.cors]
+  # The servlet filters in front of the controllers (request pipeline).
+  - path: org.springframework.web.filter
+    shallow: true
+    exclude:
+      - OncePerRequestFilter                  # base class wrapper; the subclasses' doFilterInternal is what matters
+      - ServerHttpObservationFilter           # metrics plumbing
+      - CharacterEncodingFilter               # encoding plumbing
+      - RequestContextFilter                  # thread-local plumbing
+      - FormContentFilter                     # form body plumbing
+      - ServletRequestPathFilter              # path parsing plumbing

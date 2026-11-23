@@ -1,0 +1,98 @@
+# Gold-traces manifest (managed by the appmap-gold-traces skill).
+# HOW to record is in `commands`; WHAT to record is in `entries`.
+# Commands run from this file's parent directory, the repository root. Recordings
+# are read from appmap.yml's appmap_dir (tmp/appmap); the JUnit recorder writes
+# them under tmp/appmap/junit/.
+
+schema_version: 2
+
+commands:
+  # The Maven wrapper runs the tests; the appmap-maven-plugin in pom.xml attaches
+  # the agent to the surefire JVM (prepare-agent), so no extra flags are needed.
+  framework: maven
+  # A failing assertion is still a valid behavioral snapshot; the review judges the
+  # recording, not the exit code. Without this a failing test aborts the record run.
+  args: -Dmaven.test.failure.ignore=true
+
+entries:
+  # Controller tests whose services are mocked (AuthControllerTest, PostControllerTest
+  # createPostRejectsInvalidCaptcha, NotificationControllerTest) were checked and left out:
+  # two code objects each, the shape of a unit test, nothing the other entries do not run.
+  - feature: security-gate
+    test_file: src/test/java/com/openisle/controller/AdminControllerTest.java
+    test_name: AdminControllerTest#adminHelloReturnsMessage
+    appmap_path: junit/com_openisle_controller_AdminControllerTest_adminHelloReturnsMessage.appmap.json
+    summary: "An admin token reaches an admin route: JWT filter accepts, authorization allows."
+
+  - feature: security-gate
+    test_file: src/test/java/com/openisle/controller/AdminControllerTest.java
+    test_name: AdminControllerTest#adminHelloMissingToken
+    appmap_path: junit/com_openisle_controller_AdminControllerTest_adminHelloMissingToken.appmap.json
+    summary: "No token on an admin route: the JWT filter refuses before the controller (negative branch)."
+
+  - feature: security-gate
+    test_file: src/test/java/com/openisle/controller/AdminControllerTest.java
+    test_name: AdminControllerTest#adminHelloNotAdmin
+    appmap_path: junit/com_openisle_controller_AdminControllerTest_adminHelloNotAdmin.appmap.json
+    summary: "A valid user token on an admin route: authorization refuses the wrong role (negative branch)."
+
+  - feature: security-gate
+    test_file: src/test/java/com/openisle/controller/HelloControllerTest.java
+    test_name: HelloControllerTest#helloInvalidToken
+    appmap_path: junit/com_openisle_controller_HelloControllerTest_helloInvalidToken.appmap.json
+    summary: "A malformed token on a protected route is refused (negative branch)."
+
+  - feature: posts
+    test_file: src/test/java/com/openisle/integration/ComplexFlowIntegrationTest.java
+    test_name: ComplexFlowIntegrationTest#nestedCommentsVisibleInPost
+    appmap_path: junit/com_openisle_integration_ComplexFlowIntegrationTest_nestedCommentsVisibleInPost.appmap.json
+    summary: "Real server: register, log in, create a post, comment and reply, read the post with its comment tree (SQL)."
+
+  - feature: reactions
+    test_file: src/test/java/com/openisle/integration/ComplexFlowIntegrationTest.java
+    test_name: ComplexFlowIntegrationTest#reactionsReturnedForPostAndComment
+    appmap_path: junit/com_openisle_integration_ComplexFlowIntegrationTest_reactionsReturnedForPostAndComment.appmap.json
+    summary: "Real server: react to a post and a comment, read the reactions back (SQL)."
+
+  - feature: publish-mode
+    test_file: src/test/java/com/openisle/integration/PublishModeIntegrationTest.java
+    test_name: PublishModeIntegrationTest#postRequiresApproval
+    appmap_path: junit/com_openisle_integration_PublishModeIntegrationTest_postRequiresApproval.appmap.json
+    summary: "Real server: in review mode a new post is held for approval and not listed (SQL)."
+
+  - feature: search
+    test_file: src/test/java/com/openisle/integration/SearchIntegrationTest.java
+    test_name: SearchIntegrationTest#globalSearchReturnsMixedResults
+    appmap_path: junit/com_openisle_integration_SearchIntegrationTest_globalSearchReturnsMixedResults.appmap.json
+    summary: "Real server: global search returns users, posts and comments together (SQL)."
+
+  - feature: categories
+    test_file: src/test/java/com/openisle/controller/CategoryControllerTest.java
+    test_name: CategoryControllerTest#createAndGetCategory
+    appmap_path: junit/com_openisle_controller_CategoryControllerTest_createAndGetCategory.appmap.json
+    summary: "Create a category and read it back through the controller."
+
+  - feature: tags
+    test_file: src/test/java/com/openisle/controller/TagControllerTest.java
+    test_name: TagControllerTest#createAndGetTag
+    appmap_path: junit/com_openisle_controller_TagControllerTest_createAndGetTag.appmap.json
+    summary: "Create a tag and read it back through the controller."
+
+  # Stage 5: the drift review showed a new filter in the security chain in front of
+  # every request, and no recorded request carried an Origin header or was a
+  # preflight. These exercise the cross-origin decision, positive and negative.
+  - feature: cross-origin
+    test_file: src/test/java/com/openisle/config/CorsPolicyTest.java
+    test_name: CorsPolicyTest#preflightFromFrontEndOriginIsAllowed
+    appmap_path: junit/com_openisle_config_CorsPolicyTest_preflightFromFrontEndOriginIsAllowed.appmap.json
+    summary: "A browser preflight from the site's own front end origin is answered and allowed."
+  - feature: cross-origin
+    test_file: src/test/java/com/openisle/config/CorsPolicyTest.java
+    test_name: CorsPolicyTest#preflightFromForeignOriginIsNotGranted
+    appmap_path: junit/com_openisle_config_CorsPolicyTest_preflightFromForeignOriginIsNotGranted.appmap.json
+    summary: "A browser preflight from an origin that is not the site is not granted access (negative branch)."
+  - feature: cross-origin
+    test_file: src/test/java/com/openisle/config/CorsPolicyTest.java
+    test_name: CorsPolicyTest#requestWithForeignOriginGetsNoCorsHeaders
+    appmap_path: junit/com_openisle_config_CorsPolicyTest_requestWithForeignOriginGetsNoCorsHeaders.appmap.json
+    summary: "A plain request carrying a foreign Origin header is answered without cross-origin grants (negative branch)."

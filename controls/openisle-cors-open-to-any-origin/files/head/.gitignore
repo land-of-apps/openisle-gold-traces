@@ -1,0 +1,7 @@
+.idea
+target
+openisle.iml
+node_modules
+# AppMap recordings and derived data
+tmp/
+.appmap/
