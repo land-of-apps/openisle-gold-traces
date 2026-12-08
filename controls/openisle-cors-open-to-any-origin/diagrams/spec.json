@@ -1,0 +1,95 @@
+{
+ "summary": "OpenIsle is an open-source community forum. The change merged in PR 73 configured CORS (the browser rule that decides which other websites may call an API) to accept every origin while still allowing credentials. Any website a signed-in user visited could then make authenticated calls to the forum's API on their behalf. **Security, access control, web requests.** Control case: HEAD introduced the defect (CWE-942).",
+ "flow": {
+  "title": "What goes wrong on HEAD",
+  "steps": [
+   {
+    "title": "A signed-in forum user visits another website",
+    "sub": ""
+   },
+   {
+    "title": "That site's script calls the forum API",
+    "sub": "The browser first sends a CORS preflight"
+   },
+   {
+    "title": "The CORS filter accepts any origin",
+    "sub": "checkOrigin allows the foreign site, with credentials",
+    "tone": "bad"
+   },
+   {
+    "title": "The browser sends the user's credentials",
+    "sub": "The foreign site acts as the user",
+    "tone": "bad"
+   }
+  ],
+  "looks": {
+   "title": "What the user sees",
+   "value": "Another website",
+   "sub": "Nothing on the forum",
+   "tone": "good"
+  },
+  "actual": {
+   "title": "Actual outcome",
+   "value": "Cross-site access",
+   "sub": "Authenticated API calls from any site",
+   "tone": "bad"
+  },
+  "caption": "From the recorded test preflightFromForeignOriginIsNotGranted on BASE 6a83a5c35 and HEAD d540c995a (merge of PR 73)."
+ },
+ "diagrams": [
+  {
+   "name": "sequence-base",
+   "trace": "files/base/gold_traces/baseline/appmaps/junit/com_openisle_config_CorsPolicyTest_preflightFromForeignOriginIsNotGranted.appmap.json",
+   "caption": "**Before** (BASE `6a83a5c35`): no CORS filter answers the foreign preflight, so the browser refuses the cross-site call.",
+   "notes": {
+    "keep": [
+     "doFilterInternal#1",
+     "doFilterInternal#2",
+     "getCorsConfiguration#1",
+     "processRequest#1",
+     "checkOrigin#1"
+    ],
+    "title": "Before PR 73 (BASE 6a83a5c35)",
+    "subtitle": "A foreign site's preflight is not granted.",
+    "pageTitle": "Before PR 73 (BASE 6a83a5c35)",
+    "setup": false,
+    "notes": [
+     {
+      "kind": "ok",
+      "lines": [
+       "No CORS grant for a foreign origin"
+      ],
+      "after": "doFilterInternal#2"
+     }
+    ]
+   }
+  },
+  {
+   "name": "sequence-head",
+   "trace": "files/head/gold_traces/baseline/appmaps/junit/com_openisle_config_CorsPolicyTest_preflightFromForeignOriginIsNotGranted.appmap.json",
+   "caption": "**After** (HEAD `d540c995a`): the new `CorsFilter` checks the origin against a configuration that allows any origin with credentials, and grants the foreign preflight. The test fails.",
+   "notes": {
+    "keep": [
+     "doFilterInternal#1",
+     "doFilterInternal#2",
+     "getCorsConfiguration#1",
+     "processRequest#1",
+     "checkOrigin#1"
+    ],
+    "title": "After PR 73 (HEAD d540c995a)",
+    "subtitle": "The foreign origin is granted, with credentials.",
+    "pageTitle": "After PR 73 (HEAD d540c995a)",
+    "setup": false,
+    "notes": [
+     {
+      "end": "checkOrigin#1",
+      "kind": "error",
+      "lines": [
+       "Any origin accepted"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

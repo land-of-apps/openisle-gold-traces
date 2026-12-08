@@ -1,0 +1,31 @@
+{
+ "title": "After PR 73 (HEAD d540c995a)",
+ "subtitle": "The foreign origin is granted, with credentials.",
+ "pageTitle": "After PR 73 (HEAD d540c995a)",
+ "setup": false,
+ "notes": [
+  {
+   "end": "checkOrigin#1",
+   "kind": "error",
+   "lines": [
+    "Any origin accepted"
+   ]
+  }
+ ],
+ "hide": [],
+ "laneLabels": {
+  "package:com/openisle/config": {
+   "sub": "CorsPolicyTest"
+  },
+  "package:org/springframework/security/web": {
+   "sub": "FilterChainProxy"
+  },
+  "package:org/springframework/security/web/header": {
+   "sub": "HeaderWriterFilter"
+  }
+ },
+ "expand": [
+  "package:org/springframework/web/filter",
+  "package:org/springframework/web/cors"
+ ]
+}

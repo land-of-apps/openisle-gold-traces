@@ -1,0 +1,36 @@
+{
+ "title": "What goes wrong on HEAD",
+ "steps": [
+  {
+   "title": "A signed-in forum user visits another website",
+   "sub": ""
+  },
+  {
+   "title": "That site's script calls the forum API",
+   "sub": "The browser first sends a CORS preflight"
+  },
+  {
+   "title": "The CORS filter accepts any origin",
+   "sub": "checkOrigin allows the foreign site, with credentials",
+   "tone": "bad"
+  },
+  {
+   "title": "The browser sends the user's credentials",
+   "sub": "The foreign site acts as the user",
+   "tone": "bad"
+  }
+ ],
+ "looks": {
+  "title": "What the user sees",
+  "value": "Another website",
+  "sub": "Nothing on the forum",
+  "tone": "good"
+ },
+ "actual": {
+  "title": "Actual outcome",
+  "value": "Cross-site access",
+  "sub": "Authenticated API calls from any site",
+  "tone": "bad"
+ },
+ "caption": "From the recorded test preflightFromForeignOriginIsNotGranted on BASE 6a83a5c35 and HEAD d540c995a (merge of PR 73)."
+}

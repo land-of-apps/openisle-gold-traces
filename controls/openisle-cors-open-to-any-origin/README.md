@@ -1,6 +1,37 @@
 # OpenIsle: Any website could make credentialed calls to the API
 
-    track          control, known defect, HEAD introduced it; replayed as if reviewing the PR
+<!-- cover:start -->
+## At a glance
+
+OpenIsle is an open-source community forum. The change merged in PR 73 configured CORS (the browser rule that decides which other websites may call an API) to accept every origin while still allowing credentials. Any website a signed-in user visited could then make authenticated calls to the forum's API on their behalf. **Security, access control, web requests.** Control case: HEAD introduced the defect (CWE-942).
+
+![What goes wrong](diagrams/issue-flow.svg)
+
+## What the recordings show
+
+Every call, query and exception below is from the AppMap recordings committed in this folder. The boxes quote the source line behind each step. Drawn with the `appmap-diagram` skill from getappmap/skills; the notes behind them are in [`diagrams/`](diagrams/), so they can be drawn again.
+
+**Before** (BASE `6a83a5c35`): no CORS filter answers the foreign preflight, so the browser refuses the cross-site call.
+
+![sequence-base](diagrams/sequence-base.png)
+
+**After** (HEAD `d540c995a`): the new `CorsFilter` checks the origin against a configuration that allows any origin with credentials, and grants the foreign preflight. The test fails.
+
+![sequence-head](diagrams/sequence-head.png)
+
+## Reproduce it
+
+```sh
+./reproduce.sh            # rebuild both commits and compare the committed recordings
+RECORD=1 ./reproduce.sh   # also re-run the tests and re-record
+```
+
+Full requirements and steps: [Reproduce the review](#reproduce-the-review).
+
+---
+<!-- cover:end -->
+
+track          control, known defect, HEAD introduced it; replayed as if reviewing the PR
     upstream       nagisa77/OpenIsle
     what it is     Community forum: posts, comments, categories, tags, notifications
     stack          Java 17, Spring Boot 3.1, Spring Security, JPA, MySQL (H2 in the tests)

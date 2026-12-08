@@ -1,0 +1,34 @@
+{
+ "title": "Before PR 73 (BASE 6a83a5c35)",
+ "subtitle": "A foreign site's preflight is not granted.",
+ "pageTitle": "Before PR 73 (BASE 6a83a5c35)",
+ "setup": false,
+ "notes": [
+  {
+   "kind": "ok",
+   "lines": [
+    "No CORS grant for a foreign origin"
+   ],
+   "after": "doFilterInternal#2"
+  }
+ ],
+ "hide": [],
+ "laneLabels": {
+  "package:com/openisle/config": {
+   "sub": "CorsPolicyTest, SecurityConfig"
+  },
+  "package:org/springframework/web/filter": {
+   "sub": "DelegatingFilterProxy"
+  },
+  "package:org/springframework/security/web": {
+   "sub": "FilterChainProxy"
+  },
+  "package:org/springframework/security/web/header": {
+   "sub": "HeaderWriterFilter"
+  },
+  "package:org/springframework/security/web/authentication/logout": {
+   "sub": "LogoutFilter"
+  }
+ },
+ "expand": []
+}
